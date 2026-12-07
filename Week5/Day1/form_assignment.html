@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Registration</title>
+</head>
+<body>
+    <h1>Employee Registration</h1>
+
+    <p>Please complete the form to register a new employee</p>
+
+    <form action="#">
+        <fieldset>
+            <legend>Personal Information</legend>
+                <p>
+                    <label for="fname">First Name *</label><br>
+                    <input id="fname" type="text" name="fname" required/><br>
+                </p>
+                <p>
+                    <label for="lname">Last Name *</label><br>
+                    <input id="lname" type="text" name="lname" required/><br>
+                </p>
+                <p>
+                    <label for="dob">Date of Birth *</label><br>
+                    <input id="dob" type="date" name="dob" required>
+                </p>
+                <p>
+                    <span>Gender *</span><br>
+                    <input type="radio" id="gendermale" name="gender">Male</input>
+                    <input type="radio" id="genderfemale" name="gender">Female</input>
+                    <input type="radio" id="genderother" name="gender">Other</input>
+                </p>
+        </fieldset>
+
+        <fieldset>
+            <legend>Contact Information</legend>
+            <p>
+                <label for="email">Email Address *</label><br>
+                <input id="email" type="email" name="email" required>
+            </p>
+            <p>
+                <label for="phone">Mobile Number *</label><br>
+                <input id="phone" type="tel" name="phone" placeholder="10-digit number" required>
+            </p>
+            <p>
+                <label for="address">Address</label><br>
+                <textarea id="address" name="address"></textarea>
+            </p>
+            <p>
+                <label for="city">City *</label><br>
+                <input id="city" type="text" name="city" required>
+            </p>
+            <p>
+                <label for="postalcode">Postal Code</label><br>
+                <input id="postalcode" type="text" name="postalcode" placeholder="6-digit PIN">
+            </p>
+        </fieldset>
+        <fieldset>
+            <legend>Employment Information</legend>
+            <p>
+                <label for="empid">Employee ID *</label><br>
+                <input id="empid" type="text" name="empid" required>
+            </p>
+            <p>
+                <label for="department">Department *</label><br>
+                <select id="department" name="department" required>
+                    <option value="">-- Select department --</option>
+                    <option value="hr">Human Resources</option>
+                    <option value="it">Information Technology</option>
+                    <option value="finance">Finance</option>
+                    <option value="marketing">Marketing</option>
+                </select>
+            </p>
+            <p>
+                <label for="designation">Designation *</label><br>
+                <input id="designation" type="text" name="designation" required>
+            </p>
+            <p>
+                <label for="hiredate">Date of Joining *</label><br>
+                <input id="hiredate" type="date" name="hiredate" required>
+            </p>
+            <p>
+                <label for="salary">Annual Salary (₹)</label><br>
+                <input id="salary" type="number" name="salary" step="0.01">
+            </p>
+            <p>
+                <label for="employmenttype">Employment Type *</label><br>
+                <select id="employmenttype" name="employmenttype" required>
+                    <option value="">-- Select employment type --</option>
+                    <option value="fulltime">Full-time</option>
+                    <option value="parttime">Part-time</option>
+                    <option value="contract">Contract</option>
+                </select>
+            </p>
+        </fieldset>
+        <fieldset>
+            <legend>Additional Details</legend>
+            <p>
+                <label for="employeephoto">Employee Photo</label><br>
+                <input id="employeephoto" type="file" name="employeephoto" accept="image/*">
+            </p><small>Choose an image file.</small>
+        </p>
+
+        <p>
+            <label for="id-card-color">Preferred ID Card Colour</label><br>
+            <input type="color" id="id-card-color" name="id_card_color" value="#0000ff">
+        </p>
+
+        <p>
+            <label for="experience">Years of Experience: 2</label><br>
+            <input type="range" id="experience" name="experience" min="0" max="40" value="2">
+        </p>
+
+        <p>
+            <span>Skills</span><br>
+            <input type="checkbox" id="skill-java" name="skills" value="Java">
+            <label for="skill-java">Java</label>
+            <input type="checkbox" id="skill-python" name="skills" value="Python">
+            <label for="skill-python">Python</label>
+            <input type="checkbox" id="skill-react" name="skills" value="React">
+            <label for="skill-react">React</label>
+            <input type="checkbox" id="skill-sql" name="skills" value="SQL">
+            <label for="skill-sql">SQL</label>
+            <input type="checkbox" id="skill-cloud" name="skills" value="Cloud">
+            <label for="skill-cloud">Cloud</label>
+        </p>
+        </fieldset>
+
+        <p>
+        <input type="checkbox" id="confirm" name="confirm" required>
+        <label for="confirm">I confirm that the information provided is correct. *</label>
+        </p>
+
+        <p>
+        <button type="reset">Clear Form</button>
+        <button type="submit">Register Employee</button>
+        </p>
+    </form>
+</body>
+</html>
+
