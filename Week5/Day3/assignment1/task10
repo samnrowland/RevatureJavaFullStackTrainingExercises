@@ -1,0 +1,27 @@
+class Employee {
+    constructor(name, id, salary) {
+        this.name = name;
+        this.id = id;
+        this.salary = salary;
+    }
+
+    displayDetails() {
+        console.log(`Name: ${this.name} | ID: ${this.id} | Salary: ${this.salary}`);
+    }
+}
+
+class PermanentEmployee extends Employee {
+    constructor(name, id, salary, bonus) {
+        super(name, id, salary);
+        this.bonus = bonus;
+    }
+
+    displayDetails() {
+        console.log(`Name: ${this.name} | ID: ${this.id} | Salary: ${this.salary} | Bonus: ${this.bonus} | Total Salary: ${this.salary + this.bonus}`);
+    }
+}
+
+let emp1 = new Employee("Jared", 1, 80000);
+let emp2 = new PermanentEmployee("Molly", 2, 90000, 5000);
+emp1.displayDetails();
+emp2.displayDetails();
