@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-do App</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f2f5f7;
+            color: #263238;
+            font-family: Arial, sans-serif;
+        }
+
+        #todoApp {
+            width: min(420px, calc(100% - 32px));
+            padding: 24px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        h2,
+        h3 {
+            margin: 0 0 12px;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #dde3e6;
+            margin: 16px 0;
+        }
+
+        #todoAdd {
+            display: flex;
+            gap: 8px;
+        }
+
+        #taskDescription {
+            flex: 1;
+            min-width: 0;
+            padding: 10px;
+            border: 1px solid #b7c2c7;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 6px;
+            background: #1976d2;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #145ba1;
+        }
+
+        #todoUpdate {
+            display: grid;
+            gap: 8px;
+        }
+
+        #todoUpdate div {
+            margin: 0;
+        }
+
+        #todoUpdate #task {
+            display: block;
+            padding: 10px;
+            background: #f7f9fa;
+            border-radius: 6px;
+        }
+
+        #todoUpdate label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="todoApp">
+        <h2>To-do App</h2>
+        <hr>
+        <form id="todoAdd">
+            <input type="text" id="taskDescription" placeholder="Enter task description" maxlength="25" required>
+            <button type="submit">Add task</button>
+        </form>
+        <br>
+        <div id="todoList">
+            <h3>To-do List</h3>
+            <button type="submit" form="todoUpdate">Update Todo List</button>
+            <form id="todoUpdate">
+            </form>
+            <hr>
+        </div>
+    </div>
+
+    <script>
+        let taskList = [];
+        let todoAddElement = document.getElementById("todoAdd");
+        let todoUpdateElement = document.getElementById("todoUpdate");
+
+        function displayTasks() {
+            todoUpdateElement.replaceChildren();
+            for (i = 0; i < taskList.length; i++) {
+                let taskElement = document.createElement("div");
+                taskElement.innerHTML = `<br><div id="task" index=${i}><label><input type="checkbox" id="taskCheckbox">${taskList[i]}</div>`
+                
+                todoUpdateElement.appendChild(taskElement);
+                
+            }
+        }
+
+        todoAddElement.addEventListener("submit", (event) => {
+            event.preventDefault();
+            let taskInput = document.getElementById("taskDescription");
+            taskList.push(taskInput.value);
+            taskInput.value = "";
+            displayTasks();
+        });
+
+        todoUpdateElement.addEventListener("submit", (event) => {
+            event.preventDefault();
+            let taskElements = todoUpdateElement.children;
+            
+            for (const taskElement of taskElements) {
+                console.log(taskElement.querySelector("#taskCheckbox").checked === true);
+                if (taskElement.querySelector("#taskCheckbox").checked === true) {
+                    taskList.splice(taskElement.querySelector("#task").index, 1);
+                }
+            }
+            displayTasks();
+        });
+    </script>
+</body>
+</html>
