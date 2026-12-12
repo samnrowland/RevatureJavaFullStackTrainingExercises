@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parallel Requests with Promise.all – User Dashboard</title>
+</head>
+<body>
+    <h2>User Dashboard</h2>
+    <form id="userForm">
+        <input type="number" id="userId" placeholder="User ID" min="1" max="10"></input>
+        <button type="submit">Get User</button>
+    </form>
+        <hr>
+        <div>
+            <h2>User Information</h2>
+            <div id="userName"></div>
+            <div id="userCompany"></div>
+        </div>
+        <div>
+            <h2>User Posts</h2>
+            <div id="numPosts"></div>
+            <div id="firstThreePosts"></div>
+            
+        </div>
+        <div>
+            <h2>User To-dos</h2>
+            <div id="todosCompleted"></div>
+        </div>
+    <script src="task10.js"></script>
+</body>
+</html>
