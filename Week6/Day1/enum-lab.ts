@@ -68,3 +68,7 @@ function toOrderStatus(input : String) : OrderStatus | undefined {
 }
 
 console.log(`8. ${toOrderStatus("DELIVERED")} ${toOrderStatus("LOST")}`);
+
+// Numeric enums can be indexed and their values compared. 
+// String enums can be used to associate a key with a longer string. This can be useful for printing logs or statuses as well as sending and receiving responses to API calls. 
+// Enums with strings are also more readable that numerics.
