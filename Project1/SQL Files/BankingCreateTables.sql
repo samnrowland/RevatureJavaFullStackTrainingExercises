@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     transaction_type VARCHAR(20),
     amount DECIMAL(12,2),
     transaction_reference VARCHAR(50) DEFAULT NULL,
-    transaction_date DATE DEFAULT (CURRENT_DATE),
+    transaction_date TIMESTAMP DEFAULT (CURRENT_TIMESTAMP),
     CONSTRAINT fk_account_number FOREIGN KEY (account_number) REFERENCES accounts(account_number) ON UPDATE CASCADE,
     CONSTRAINT chk_transaction_type CHECK (transaction_type IN ('Deposit', 'Withdraw', 'Transfer')),
     CONSTRAINT chk_amount_positive CHECK (amount > 0)

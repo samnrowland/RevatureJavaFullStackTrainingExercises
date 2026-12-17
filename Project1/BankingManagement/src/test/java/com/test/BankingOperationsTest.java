@@ -19,6 +19,7 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -229,7 +230,7 @@ class BankingOperationsTest {
 		when(history.getString("transaction_type")).thenReturn("Deposit");
 		when(history.getBigDecimal("amount")).thenReturn(new BigDecimal("12.50"));
 		when(history.getString("transaction_reference")).thenReturn("DEP-7");
-		when(history.getDate("transaction_date")).thenReturn(Date.valueOf("2026-12-15"));
+		when(history.getTimestamp("transaction_date")).thenReturn(Timestamp.valueOf("2026-12-15 10:00:00"));
 
 		assertTrue(operations.viewTransactionHistory(ACCOUNT_NUMBER, 2));
 		assertTrue(consoleOutput().contains("Type: Deposit"));

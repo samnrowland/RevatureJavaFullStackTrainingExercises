@@ -10,6 +10,8 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 
@@ -74,14 +76,14 @@ public class ResultToMappingTest {
 	@Test
 	void resultToTransactionCopiesAllTransactionFields() throws SQLException {
 		ResultSet result = mock(ResultSet.class);
-		Date transactionDate = Date.valueOf("2026-12-15");
+		Timestamp transactionDate = Timestamp.valueOf("2026-12-15 10:00:00");
 		BigDecimal amount = new BigDecimal("42.75");
 		when(result.getInt("transaction_id")).thenReturn(7654321);
 		when(result.getLong("account_number")).thenReturn(9876543210L);
 		when(result.getString("transaction_type")).thenReturn("Deposit");
 		when(result.getBigDecimal("amount")).thenReturn(amount);
 		when(result.getString("transaction_reference")).thenReturn("DEP-0001");
-		when(result.getDate("transaction_date")).thenReturn(transactionDate);
+		when(result.getTimestamp("transaction_date")).thenReturn(transactionDate);
 
 		Transaction transaction = Transaction.resultToTransaction(result);
 
@@ -90,6 +92,6 @@ public class ResultToMappingTest {
 		assertEquals("Deposit", transaction.getType());
 		assertEquals(amount, transaction.getAmount());
 		assertEquals("DEP-0001", transaction.getRef());
-		assertEquals(transactionDate, transaction.getDate());
+		assertEquals(LocalDateTime.parse("2026-12-15T10:00:00"), transaction.getDate());
 	}
 }

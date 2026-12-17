@@ -4,15 +4,17 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 
 /** Represents a persisted deposit, withdrawal, or transfer transaction. */
 public class Transaction {
+	
 	private int id;
 	private long accountNumber;
 	private String type;
 	private BigDecimal amount;
 	private String ref;
-	private Date date;
+	private LocalDateTime date;
 	
 	/**
 	 * Converts the current database row into a {@link Transaction} object.
@@ -22,15 +24,15 @@ public class Transaction {
 	 * @throws SQLException if a transaction column cannot be read
 	 */
 	public static Transaction resultToTransaction(ResultSet result) throws SQLException{
-<span class="fc" id="L25">		Transaction t = new Transaction();</span>
-<span class="fc" id="L26">		t.setId(result.getInt(&quot;transaction_id&quot;));</span>
-<span class="fc" id="L27">		t.setAccountNumber(result.getLong(&quot;account_number&quot;));</span>
-<span class="fc" id="L28">		t.setType(result.getString(&quot;transaction_type&quot;));</span>
-<span class="fc" id="L29">		t.setAmount(result.getBigDecimal(&quot;amount&quot;));</span>
-<span class="fc" id="L30">		t.setRef(result.getString(&quot;transaction_reference&quot;));</span>
-<span class="fc" id="L31">		t.setDate(result.getDate(&quot;transaction_date&quot;));</span>
+<span class="fc" id="L27">		Transaction t = new Transaction();</span>
+<span class="fc" id="L28">		t.setId(result.getInt(&quot;transaction_id&quot;));</span>
+<span class="fc" id="L29">		t.setAccountNumber(result.getLong(&quot;account_number&quot;));</span>
+<span class="fc" id="L30">		t.setType(result.getString(&quot;transaction_type&quot;));</span>
+<span class="fc" id="L31">		t.setAmount(result.getBigDecimal(&quot;amount&quot;));</span>
+<span class="fc" id="L32">		t.setRef(result.getString(&quot;transaction_reference&quot;));</span>
+<span class="fc" id="L33">		t.setDate(result.getTimestamp(&quot;transaction_date&quot;).toLocalDateTime());</span>
 		
-<span class="fc" id="L33">		return t;</span>
+<span class="fc" id="L35">		return t;</span>
 		
 	}
 	
@@ -38,80 +40,80 @@ public class Transaction {
 	private Transaction(){}
 	
 	/** Creates a fully populated transaction; retained for model construction. */
-<span class="nc" id="L41">	private Transaction(int id, int accountNumber,  String type, BigDecimal amount, String ref, Date date) {</span>
-<span class="nc" id="L42">		this.id = id;</span>
-<span class="nc" id="L43">		this.accountNumber = accountNumber;</span>
-<span class="nc" id="L44">		this.type = type;</span>
-<span class="nc" id="L45">		this.amount = amount;</span>
-<span class="nc" id="L46">		this.date = date;</span>
-<span class="nc" id="L47">		this.ref = ref;</span>
+<span class="nc" id="L43">	private Transaction(int id, int accountNumber,  String type, BigDecimal amount, String ref, LocalDateTime date) {</span>
+<span class="nc" id="L44">		this.id = id;</span>
+<span class="nc" id="L45">		this.accountNumber = accountNumber;</span>
+<span class="nc" id="L46">		this.type = type;</span>
+<span class="nc" id="L47">		this.amount = amount;</span>
 <span class="nc" id="L48">		this.date = date;</span>
-<span class="nc" id="L49">	}</span>
+<span class="nc" id="L49">		this.ref = ref;</span>
+<span class="nc" id="L50">		this.date = date;</span>
+<span class="nc" id="L51">	}</span>
 	
 	/** @return the transaction ID */
 	public int getId() {
-<span class="fc" id="L53">		return id;</span>
+<span class="fc" id="L55">		return id;</span>
 	}
 	
 	/** Sets the transaction ID. */
 	public void setId(int id) {
-<span class="fc" id="L58">		this.id = id;</span>
-<span class="fc" id="L59">	}</span>
+<span class="fc" id="L60">		this.id = id;</span>
+<span class="fc" id="L61">	}</span>
 
 	/** @return the affected account number */
 	public long getAccountNumber() {
-<span class="fc" id="L63">		return accountNumber;</span>
+<span class="fc" id="L65">		return accountNumber;</span>
 	}
 
 	/** Sets the affected account number. */
 	public void setAccountNumber(long accountNumber) {
-<span class="fc" id="L68">		this.accountNumber = accountNumber;</span>
-<span class="fc" id="L69">	}</span>
+<span class="fc" id="L70">		this.accountNumber = accountNumber;</span>
+<span class="fc" id="L71">	}</span>
 	
 	/** @return the transaction type */
 	public String getType() {
-<span class="fc" id="L73">		return type;</span>
+<span class="fc" id="L75">		return type;</span>
 	}
 
 	/** Sets the transaction type. */
 	public void setType(String type) {
-<span class="fc" id="L78">		this.type = type;</span>
-<span class="fc" id="L79">	}</span>
+<span class="fc" id="L80">		this.type = type;</span>
+<span class="fc" id="L81">	}</span>
 
 	/** @return the transaction amount */
 	public BigDecimal getAmount() {
-<span class="fc" id="L83">		return amount;</span>
+<span class="fc" id="L85">		return amount;</span>
 	}
 
 	/** Sets the transaction amount. */
 	public void setAmount(BigDecimal amount) {
-<span class="fc" id="L88">		this.amount = amount;</span>
-<span class="fc" id="L89">	}</span>
+<span class="fc" id="L90">		this.amount = amount;</span>
+<span class="fc" id="L91">	}</span>
 
 	/** @return the transaction date */
-	public Date getDate() {
-<span class="fc" id="L93">		return date;</span>
+	public LocalDateTime getDate() {
+<span class="fc" id="L95">		return date;</span>
 	}
 
 	/** Sets the transaction date. */
-	public void setDate(Date date) {
-<span class="fc" id="L98">		this.date = date;</span>
-<span class="fc" id="L99">	}</span>
+	public void setDate(LocalDateTime date) {
+<span class="fc" id="L100">		this.date = date;</span>
+<span class="fc" id="L101">	}</span>
 
 	/** @return the optional transaction reference */
 	public String getRef() {
-<span class="fc" id="L103">		return ref;</span>
+<span class="fc" id="L105">		return ref;</span>
 	}
 
 	/** Sets the optional transaction reference. */
 	public void setRef(String ref) {
-<span class="fc" id="L108">		this.ref = ref;</span>
-<span class="fc" id="L109">	}</span>
+<span class="fc" id="L110">		this.ref = ref;</span>
+<span class="fc" id="L111">	}</span>
 	
 	/** Formats transaction details for console display. */
 	@Override
 	public String toString() {
-<span class="fc" id="L114">		return &quot;Transaction ID: &quot; + id + &quot; | Account Number: &quot; + accountNumber + &quot; | Type: &quot; + type + &quot; | Amount: $&quot; + amount + &quot; | Reference: &quot; + ref + &quot; | Date: &quot; + date.toString();</span>
+<span class="fc" id="L116">		return &quot;Transaction ID: &quot; + id + &quot; | Account Number: &quot; + accountNumber + &quot; | Type: &quot; + type + &quot; | Amount: $&quot; + amount + &quot; | Reference: &quot; + ref + &quot; | Date: &quot; + date.toString();</span>
 	}
 	
 }

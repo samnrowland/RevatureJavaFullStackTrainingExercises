@@ -124,26 +124,28 @@ import com.banking.utility.AccountNumberGenerator;
 	/** Adds an amount to an account and records a deposit transaction. */
 	@Override
 	public boolean deposit(long accountNum, BigDecimal amount) throws InvalidAccountException, SQLException {
-<span class="fc" id="L127">		String sql = &quot;UPDATE accounts SET balance = balance + ? WHERE account_number = ?;&quot;;</span>
-
-<span class="fc bfc" id="L129" title="All 2 branches covered.">		if (getAccountFromNumber(accountNum) != null) {</span>
-<span class="fc" id="L130">			try (Connection conn = DBConnection.getConnection();</span>
-<span class="fc" id="L131">					PreparedStatement statement = conn.prepareStatement(sql);) {</span>
-<span class="fc" id="L132">				statement.setBigDecimal(1, amount);</span>
-<span class="fc" id="L133">				statement.setLong(2, accountNum);</span>
-<span class="fc" id="L134">				int result = statement.executeUpdate();</span>
-<span class="fc" id="L135">				conn.commit();</span>
-<span class="pc bpc" id="L136" title="1 of 2 branches missed.">				if (result &gt; 0) {</span>
-<span class="fc" id="L137">					insertTransaction(accountNum, &quot;Deposit&quot;, amount);</span>
-<span class="fc" id="L138">					return true;</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">		if (isValidMoney(amount)) {</span>
+<span class="fc" id="L128">			String sql = &quot;UPDATE accounts SET balance = balance + ? WHERE account_number = ?;&quot;;</span>
+	
+<span class="fc bfc" id="L130" title="All 2 branches covered.">			if (getAccountFromNumber(accountNum) != null) {</span>
+<span class="fc" id="L131">				try (Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L132">						PreparedStatement statement = conn.prepareStatement(sql);) {</span>
+<span class="fc" id="L133">					statement.setBigDecimal(1, amount);</span>
+<span class="fc" id="L134">					statement.setLong(2, accountNum);</span>
+<span class="fc" id="L135">					int result = statement.executeUpdate();</span>
+<span class="fc" id="L136">					conn.commit();</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">					if (result &gt; 0) {</span>
+<span class="fc" id="L138">						insertTransaction(accountNum, &quot;Deposit&quot;, amount);</span>
+<span class="fc" id="L139">						return true;</span>
+					}
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">				} catch (SQLException e) {</span>
+<span class="nc" id="L142">					throw e;</span>
 				}
-<span class="pc bpc" id="L140" title="1 of 2 branches missed.">			} catch (SQLException e) {</span>
-<span class="nc" id="L141">				throw e;</span>
+			} else {
+<span class="fc" id="L145">				throw new InvalidAccountException(&quot;Account &quot; + accountNum + &quot; does not exist&quot;);</span>
 			}
-		} else {
-<span class="fc" id="L144">			throw new InvalidAccountException(&quot;Account &quot; + accountNum + &quot; does not exist&quot;);</span>
 		}
-<span class="nc" id="L146">		return false;</span>
+<span class="nc" id="L148">		return false;</span>
 	}
 
 	/**
@@ -152,45 +154,47 @@ import com.banking.utility.AccountNumberGenerator;
 	 */
 	@Override
 	public boolean withdraw(long accountNum, BigDecimal amount) throws InsufficientBalanceException, InvalidAccountException, SQLException {
-<span class="fc" id="L155">		String sql = &quot;UPDATE accounts SET balance = balance - ? WHERE account_number = ?;&quot;;</span>
-<span class="fc" id="L156">		Account a = getAccountFromNumber(accountNum);</span>
-<span class="fc bfc" id="L157" title="All 2 branches covered.">		if (a != null) {</span>
-<span class="fc bfc" id="L158" title="All 2 branches covered.">			if (!a.isBalanceSufficient(amount)) {</span>
-<span class="fc" id="L159">				throw new InsufficientBalanceException(&quot;Insufficient balance in Account &quot; + accountNum);</span>
-			} 
-<span class="fc" id="L161">			try (Connection conn = DBConnection.getConnection();</span>
-<span class="fc" id="L162">					PreparedStatement statement = conn.prepareStatement(sql);) {</span>
-<span class="fc" id="L163">				statement.setBigDecimal(1, amount);</span>
-<span class="fc" id="L164">				statement.setLong(2, accountNum);</span>
-<span class="fc" id="L165">				int result = statement.executeUpdate();</span>
-<span class="fc" id="L166">				conn.commit();</span>
-<span class="pc bpc" id="L167" title="1 of 2 branches missed.">				if (result &gt; 0) {	</span>
-<span class="fc" id="L168">					insertTransaction(accountNum, &quot;Withdraw&quot;, amount);</span>
-<span class="fc" id="L169">					return true;</span>
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">		if (isValidMoney(amount)) {</span>
+<span class="fc" id="L158">			String sql = &quot;UPDATE accounts SET balance = balance - ? WHERE account_number = ?;&quot;;</span>
+<span class="fc" id="L159">			Account a = getAccountFromNumber(accountNum);</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">			if (a != null) {</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">				if (!a.isBalanceSufficient(amount)) {</span>
+<span class="fc" id="L162">					throw new InsufficientBalanceException(&quot;Insufficient balance in Account &quot; + accountNum);</span>
+				} 
+<span class="fc" id="L164">				try (Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L165">						PreparedStatement statement = conn.prepareStatement(sql);) {</span>
+<span class="fc" id="L166">					statement.setBigDecimal(1, amount);</span>
+<span class="fc" id="L167">					statement.setLong(2, accountNum);</span>
+<span class="fc" id="L168">					int result = statement.executeUpdate();</span>
+<span class="fc" id="L169">					conn.commit();</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">					if (result &gt; 0) {	</span>
+<span class="fc" id="L171">						insertTransaction(accountNum, &quot;Withdraw&quot;, amount);</span>
+<span class="fc" id="L172">						return true;</span>
+					}
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">				} catch (SQLException e) {</span>
+<span class="nc" id="L175">					throw e;</span>
 				}
-<span class="pc bpc" id="L171" title="1 of 2 branches missed.">			} catch (SQLException e) {</span>
-<span class="nc" id="L172">				throw e;</span>
+			} else {
+<span class="fc" id="L178">				throw new InvalidAccountException(&quot;Account &quot; + accountNum + &quot; does not exist&quot;);</span>
 			}
-		} else {
-<span class="fc" id="L175">			throw new InvalidAccountException(&quot;Account &quot; + accountNum + &quot; does not exist&quot;);</span>
 		}
-<span class="nc" id="L177">		return false;</span>
+<span class="nc" id="L181">		return false;</span>
 	}
 
 	/** Loads and prints the account representation, including its balance. */
 	@Override
 	public boolean checkAccountBalance(long accountNum) throws InvalidAccountException, SQLException{
-<span class="fc" id="L183">		Account a = null;</span>
+<span class="fc" id="L187">		Account a = null;</span>
 		try {
-<span class="fc" id="L185">			a = getAccountFromNumber(accountNum);</span>
-<span class="pc" id="L186">		} catch (SQLException e) {</span>
-<span class="nc" id="L187">			throw e;</span>
+<span class="fc" id="L189">			a = getAccountFromNumber(accountNum);</span>
+<span class="pc" id="L190">		} catch (SQLException e) {</span>
+<span class="nc" id="L191">			throw e;</span>
 		}
-<span class="fc bfc" id="L189" title="All 2 branches covered.">		if (a != null) {</span>
-<span class="fc" id="L190">			System.out.println(&quot;\n&quot; + a.toString());</span>
-<span class="fc" id="L191">			return true;</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">		if (a != null) {</span>
+<span class="fc" id="L194">			System.out.println(&quot;\n&quot; + a.toString());</span>
+<span class="fc" id="L195">			return true;</span>
 		} else {
-<span class="fc" id="L193">			throw new InvalidAccountException(&quot;Account &quot; + accountNum + &quot; does not exist&quot;);</span>
+<span class="fc" id="L197">			throw new InvalidAccountException(&quot;Account &quot; + accountNum + &quot; does not exist&quot;);</span>
 		}
 	}
 
@@ -200,56 +204,59 @@ import com.banking.utility.AccountNumberGenerator;
 	 */
 	@Override
 	public boolean transfer(long fromNum, long toNum, BigDecimal amount) throws InsufficientBalanceException, InvalidAccountException, SQLException {
-<span class="fc" id="L203">		String fromSQL = &quot;UPDATE accounts SET balance = balance - ? WHERE account_number = ?&quot;;</span>
-<span class="fc" id="L204">		String toSQL = &quot;UPDATE accounts SET balance = balance + ? WHERE account_number = ?&quot;;</span>
-<span class="fc" id="L205">		Account from = getAccountFromNumber(fromNum);</span>
-<span class="fc" id="L206">		Account to = getAccountFromNumber(toNum);</span>
-<span class="fc" id="L207">		Connection conn = DBConnection.getConnection();</span>
-		
-		
-<span class="fc bfc" id="L210" title="All 2 branches covered.">		if (getAccountFromNumber(fromNum) == null) {</span>
-<span class="fc" id="L211">			throw new InvalidAccountException(&quot;\nAccount &quot; + fromNum + &quot; does not exist&quot;);</span>
-<span class="pc bpc" id="L212" title="1 of 2 branches missed.">		} else if (getAccountFromNumber(toNum) == null) {</span>
-<span class="nc" id="L213">			throw new InvalidAccountException(&quot;\nAccount &quot; + toNum + &quot; does not exist&quot;);</span>
-<span class="fc bfc" id="L214" title="All 2 branches covered.">		} else if (from.isBalanceSufficient(amount)) {</span>
-			try {
-<span class="fc" id="L216">				String transactionRef = UUID.randomUUID().toString();</span>
-<span class="fc" id="L217">				conn = DBConnection.getConnection();</span>
-<span class="fc" id="L218">				conn.setSavepoint();</span>
-<span class="fc" id="L219">				PreparedStatement statement = conn.prepareStatement(fromSQL);</span>
-<span class="fc" id="L220">				statement.setBigDecimal(1, amount);</span>
-<span class="fc" id="L221">				statement.setLong(2, fromNum);</span>
-<span class="fc" id="L222">				int result = statement.executeUpdate();</span>
-<span class="fc" id="L223">				conn.commit();</span>
-<span class="pc bpc" id="L224" title="1 of 2 branches missed.">				if (result &gt; 0) {</span>
-<span class="fc" id="L225">					insertTransaction(fromNum, &quot;Transfer&quot;, amount, &quot;D-&quot; + transactionRef);</span>
-<span class="fc" id="L226">				} else {</span>
-<span class="nc" id="L227">					conn.rollback();</span>
-<span class="nc" id="L228">					return false;</span>
-				}
-<span class="fc" id="L230">				statement = conn.prepareStatement(toSQL);</span>
-<span class="fc" id="L231">				statement.setBigDecimal(1, amount);</span>
-<span class="fc" id="L232">				statement.setLong(2, toNum);</span>
-<span class="fc" id="L233">				result = statement.executeUpdate();</span>
-<span class="fc" id="L234">				conn.commit();</span>
-<span class="pc bpc" id="L235" title="1 of 2 branches missed.">				if (result &gt; 0) {</span>
-<span class="fc" id="L236">					insertTransaction(toNum, &quot;Transfer&quot;, amount, &quot;C-&quot; + transactionRef);</span>
-<span class="fc" id="L237">				} else {</span>
-<span class="nc" id="L238">					conn.rollback();</span>
-<span class="nc" id="L239">					return false;</span>
-				}
-<span class="fc" id="L241">				return true;</span>
-<span class="nc" id="L242">			} catch (SQLException e) {</span>
+<span class="pc bpc" id="L207" title="2 of 4 branches missed.">		if (isValidMoney(amount) &amp;&amp; !(fromNum == toNum)) { 		</span>
+<span class="fc" id="L208">			String fromSQL = &quot;UPDATE accounts SET balance = balance - ? WHERE account_number = ?&quot;;</span>
+<span class="fc" id="L209">			String toSQL = &quot;UPDATE accounts SET balance = balance + ? WHERE account_number = ?&quot;;</span>
+<span class="fc" id="L210">			Account from = getAccountFromNumber(fromNum);</span>
+<span class="fc" id="L211">			Account to = getAccountFromNumber(toNum);</span>
+<span class="fc" id="L212">			Connection conn = DBConnection.getConnection();</span>
+			
+			
+<span class="fc bfc" id="L215" title="All 2 branches covered.">			if (getAccountFromNumber(fromNum) == null) {</span>
+<span class="fc" id="L216">				throw new InvalidAccountException(&quot;\nAccount &quot; + fromNum + &quot; does not exist&quot;);</span>
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">			} else if (getAccountFromNumber(toNum) == null) {</span>
+<span class="nc" id="L218">				throw new InvalidAccountException(&quot;\nAccount &quot; + toNum + &quot; does not exist&quot;);</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">			} else if (from.isBalanceSufficient(amount)) {</span>
 				try {
-<span class="nc" id="L244">					conn.rollback();</span>
-<span class="nc" id="L245">					throw e;</span>
-<span class="nc" id="L246">				} catch (SQLException e1) {</span>
-<span class="nc" id="L247">					throw e1;</span>
+<span class="fc" id="L221">					String transactionRef = UUID.randomUUID().toString();</span>
+<span class="fc" id="L222">					conn = DBConnection.getConnection();</span>
+<span class="fc" id="L223">					conn.setSavepoint();</span>
+<span class="fc" id="L224">					PreparedStatement statement = conn.prepareStatement(fromSQL);</span>
+<span class="fc" id="L225">					statement.setBigDecimal(1, amount);</span>
+<span class="fc" id="L226">					statement.setLong(2, fromNum);</span>
+<span class="fc" id="L227">					int result = statement.executeUpdate();</span>
+<span class="fc" id="L228">					conn.commit();</span>
+<span class="pc bpc" id="L229" title="1 of 2 branches missed.">					if (result &gt; 0) {</span>
+<span class="fc" id="L230">						insertTransaction(fromNum, &quot;Transfer&quot;, amount, &quot;D-&quot; + transactionRef);</span>
+<span class="fc" id="L231">					} else {</span>
+<span class="nc" id="L232">						conn.rollback();</span>
+<span class="nc" id="L233">						return false;</span>
+					}
+<span class="fc" id="L235">					statement = conn.prepareStatement(toSQL);</span>
+<span class="fc" id="L236">					statement.setBigDecimal(1, amount);</span>
+<span class="fc" id="L237">					statement.setLong(2, toNum);</span>
+<span class="fc" id="L238">					result = statement.executeUpdate();</span>
+<span class="fc" id="L239">					conn.commit();</span>
+<span class="pc bpc" id="L240" title="1 of 2 branches missed.">					if (result &gt; 0) {</span>
+<span class="fc" id="L241">						insertTransaction(toNum, &quot;Transfer&quot;, amount, &quot;C-&quot; + transactionRef);</span>
+<span class="fc" id="L242">					} else {</span>
+<span class="nc" id="L243">						conn.rollback();</span>
+<span class="nc" id="L244">						return false;</span>
+					}
+<span class="fc" id="L246">					return true;</span>
+<span class="nc" id="L247">				} catch (SQLException e) {</span>
+					try {
+<span class="nc" id="L249">						conn.rollback();</span>
+<span class="nc" id="L250">						throw e;</span>
+<span class="nc" id="L251">					} catch (SQLException e1) {</span>
+<span class="nc" id="L252">						throw e1;</span>
+					}
 				}
+			} else {
+<span class="fc" id="L256">				throw new InsufficientBalanceException(&quot;Insufficient balance in Account &quot; + fromNum);</span>
 			}
-		} else {
-<span class="fc" id="L251">			throw new InsufficientBalanceException(&quot;Insufficient balance in Account &quot; + fromNum);</span>
 		}
+<span class="nc" id="L259">		return false;</span>
 	}
 
 	/**
@@ -257,113 +264,125 @@ import com.banking.utility.AccountNumberGenerator;
 	 * deposit, withdrawal, or transfer type before printing it.
 	 */
 	@Override
-	public boolean viewTransactionHistory(long accountNum, int filter) throws InvalidAccountException, SQLException{
-<span class="fc" id="L261">		String sql = &quot;SELECT transaction_id, account_number, transaction_type, amount, transaction_reference, transaction_date FROM transactions WHERE account_number = ?&quot;;</span>
-<span class="fc" id="L262">		List&lt;Transaction&gt; tList = new ArrayList&lt;Transaction&gt;();</span>
-<span class="fc bfc" id="L263" title="All 2 branches covered.">		if (getAccountFromNumber(accountNum) == null) {</span>
-<span class="fc" id="L264">			throw new InvalidAccountException(&quot;Account &quot; + accountNum + &quot; does not exist&quot;);</span>
+	public boolean viewTransactionHistory(long accountNum, int filter) throws InvalidAccountException, SQLException {
+<span class="fc" id="L268">		String[] transactionTypes = {&quot;Deposit&quot;, &quot;Withdraw&quot;, &quot;Transfer&quot;};</span>
+<span class="fc" id="L269">		String sql = &quot;SELECT transaction_id, account_number, transaction_type, amount, transaction_reference, transaction_date FROM transactions WHERE account_number = ?&quot;;</span>
+<span class="fc" id="L270">		List&lt;Transaction&gt; tList = new ArrayList&lt;Transaction&gt;();</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">		if (getAccountFromNumber(accountNum) == null) {</span>
+<span class="fc" id="L272">			throw new InvalidAccountException(&quot;Account &quot; + accountNum + &quot; does not exist&quot;);</span>
 		}
 		
-<span class="fc" id="L267">		try (Connection conn = DBConnection.getConnection();</span>
-<span class="fc" id="L268">				PreparedStatement statement = conn.prepareStatement(sql);) {</span>
-<span class="fc" id="L269">			statement.setLong(1, accountNum);</span>
-<span class="fc" id="L270">			ResultSet result = statement.executeQuery();</span>
-<span class="fc bfc" id="L271" title="All 2 branches covered.">			while (result.next()) {</span>
-<span class="fc" id="L272">				tList.add(Transaction.resultToTransaction(result));</span>
+<span class="fc" id="L275">		try (Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L276">				PreparedStatement statement = conn.prepareStatement(sql);) {</span>
+<span class="fc" id="L277">			statement.setLong(1, accountNum);</span>
+<span class="fc" id="L278">			ResultSet result = statement.executeQuery();</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">			while (result.next()) {</span>
+<span class="fc" id="L280">				tList.add(Transaction.resultToTransaction(result));</span>
 			}
 		}
 		
-<span class="fc" id="L276">		System.out.println(&quot;\n&quot;);</span>
-<span class="pc bpc" id="L277" title="2 of 4 branches missed.">		switch (filter) {</span>
-			case 2: {
-<span class="fc" id="L279">				tList = tList.stream().filter(t -&gt; t.getType().equals(&quot;Deposit&quot;)).toList();</span>
-<span class="fc" id="L280">				break;</span>
+<span class="fc" id="L284">		System.out.println(&quot;\n&quot;);</span>
+<span class="pc bpc" id="L285" title="1 of 2 branches missed.">		switch (filter) {</span>
+			case 1: {
+<span class="nc" id="L287">				tList = tList.stream().sorted((a, b) -&gt; b.getDate().compareTo(a.getDate())).toList();</span>
+<span class="nc" id="L288">				break;</span>
 			}
-			case 3: {
-<span class="nc" id="L283">				tList = tList.stream().filter(t -&gt; t.getType().equals(&quot;Withdraw&quot;)).toList();</span>
-<span class="nc" id="L284">				break;</span>
-			}
-			case 4: {
-<span class="pc" id="L287">				tList = tList.stream().filter(t -&gt; t.getType().equals(&quot;Transfer&quot;)).toList();</span>
+			default: {
+<span class="pc" id="L291">				tList = tList.stream().filter(t -&gt; t.getType().equals(transactionTypes[filter - 2])).sorted((a, b) -&gt; b.getDate().compareTo(a.getDate())).toList();</span>
 				break;
 			}
 		}
 		
-<span class="fc bfc" id="L292" title="All 2 branches covered.">		if (tList.size() &gt; 0) {</span>
-<span class="fc" id="L293">			tList.stream().forEach(System.out::println);</span>
-<span class="fc" id="L294">		} else {</span>
-<span class="fc" id="L295">			System.out.println(&quot;No transactions found&quot;);</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">		if (tList.size() &gt; 0) {</span>
+<span class="fc" id="L297">			tList.stream().forEach(System.out::println);</span>
+<span class="fc" id="L298">		} else {</span>
+<span class="fc" id="L299">			System.out.println(&quot;No transactions found&quot;);</span>
 		}
-<span class="fc" id="L297">		return true;</span>
+<span class="fc" id="L301">		return true;</span>
 	}
 
 	/** Private helper that loads one customer record by customer ID. */
 	private Customer getCustomerFromId(int customerId) throws SQLException {
-<span class="fc" id="L302">		String sql = &quot;SELECT customer_id, customer_name, email, phone FROM customers WHERE customer_id=?;&quot;;</span>
+<span class="fc" id="L306">		String sql = &quot;SELECT customer_id, customer_name, email, phone FROM customers WHERE customer_id=?;&quot;;</span>
 
-<span class="fc" id="L304">		try (Connection conn = DBConnection.getConnection();</span>
-<span class="fc" id="L305">				PreparedStatement statement = conn.prepareStatement(sql);) {</span>
-<span class="fc" id="L306">			statement.setLong(1, customerId);</span>
-<span class="fc" id="L307">			ResultSet result = statement.executeQuery();</span>
-<span class="fc bfc" id="L308" title="All 2 branches covered.">			if (result.next()) {</span>
-<span class="fc" id="L309">				return Customer.resultToCustomer(result);</span>
+<span class="fc" id="L308">		try (Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L309">				PreparedStatement statement = conn.prepareStatement(sql);) {</span>
+<span class="fc" id="L310">			statement.setLong(1, customerId);</span>
+<span class="fc" id="L311">			ResultSet result = statement.executeQuery();</span>
+<span class="fc bfc" id="L312" title="All 2 branches covered.">			if (result.next()) {</span>
+<span class="fc" id="L313">				return Customer.resultToCustomer(result);</span>
 			}	
-<span class="pc bpc" id="L311" title="1 of 2 branches missed.">		} catch (SQLException e) {</span>
-<span class="nc" id="L312">			throw e;</span>
+<span class="pc bpc" id="L315" title="1 of 2 branches missed.">		} catch (SQLException e) {</span>
+<span class="nc" id="L316">			throw e;</span>
 		}
-<span class="fc" id="L314">		return null;</span>
+<span class="fc" id="L318">		return null;</span>
 	}
 
 	/** Private helper that loads an account and instantiates its account subtype. */
 	private Account getAccountFromNumber(long accountNum) throws SQLException {
-<span class="fc" id="L319">		String sql = &quot;SELECT account_number, customer_id, account_type, balance FROM accounts WHERE account_number=?;&quot;;</span>
+<span class="fc" id="L323">		String sql = &quot;SELECT account_number, customer_id, account_type, balance FROM accounts WHERE account_number=?;&quot;;</span>
 
-<span class="fc" id="L321">		try (Connection conn = DBConnection.getConnection();</span>
-<span class="fc" id="L322">				PreparedStatement statement = conn.prepareStatement(sql);) {</span>
-<span class="fc" id="L323">			statement.setLong(1, accountNum);</span>
-<span class="fc" id="L324">			ResultSet result = statement.executeQuery();</span>
-<span class="fc bfc" id="L325" title="All 2 branches covered.">			if (result.next()) {</span>
-<span class="fc" id="L326">				return Account.resultToAccount(result);</span>
+<span class="fc" id="L325">		try (Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L326">				PreparedStatement statement = conn.prepareStatement(sql);) {</span>
+<span class="fc" id="L327">			statement.setLong(1, accountNum);</span>
+<span class="fc" id="L328">			ResultSet result = statement.executeQuery();</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">			if (result.next()) {</span>
+<span class="fc" id="L330">				return Account.resultToAccount(result);</span>
 			}
-<span class="pc bpc" id="L328" title="1 of 2 branches missed.">		} catch (SQLException e) {</span>
-<span class="nc" id="L329">			throw e;</span>
+<span class="pc bpc" id="L332" title="1 of 2 branches missed.">		} catch (SQLException e) {</span>
+<span class="nc" id="L333">			throw e;</span>
 		}
-<span class="fc" id="L331">		return null;</span>
+<span class="fc" id="L335">		return null;</span>
 	}
 
 	/** Inserts a deposit or withdrawal record without a transfer reference. */
 	private void insertTransaction(long accountNum, String type, BigDecimal amount) throws SQLException {
-<span class="fc" id="L336">		String sql = &quot;INSERT INTO transactions (transaction_id, account_number, transaction_type, amount) VALUES (?, ?, ?, ?);&quot;;</span>
+<span class="fc" id="L340">		String sql = &quot;INSERT INTO transactions (transaction_id, account_number, transaction_type, amount) VALUES (?, ?, ?, ?);&quot;;</span>
 		
-<span class="fc" id="L338">		try (Connection conn = DBConnection.getConnection();</span>
-<span class="fc" id="L339">				PreparedStatement statement = conn.prepareStatement(sql);) {</span>
-<span class="fc" id="L340">			statement.setInt(1, AccountNumberGenerator.generateTransactionId());</span>
-<span class="fc" id="L341">			statement.setLong(2, accountNum);</span>
-<span class="fc" id="L342">			statement.setString(3, type);</span>
-<span class="fc" id="L343">			statement.setBigDecimal(4, amount);</span>
-<span class="fc" id="L344">			int result = statement.executeUpdate();</span>
-<span class="fc" id="L345">			conn.commit();</span>
-<span class="nc" id="L346">		} catch (SQLException e) {</span>
-<span class="nc" id="L347">			throw e;</span>
+<span class="fc" id="L342">		try (Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L343">				PreparedStatement statement = conn.prepareStatement(sql);) {</span>
+<span class="fc" id="L344">			statement.setInt(1, AccountNumberGenerator.generateTransactionId());</span>
+<span class="fc" id="L345">			statement.setLong(2, accountNum);</span>
+<span class="fc" id="L346">			statement.setString(3, type);</span>
+<span class="fc" id="L347">			statement.setBigDecimal(4, amount);</span>
+<span class="fc" id="L348">			int result = statement.executeUpdate();</span>
+<span class="fc" id="L349">			conn.commit();</span>
+<span class="nc" id="L350">		} catch (SQLException e) {</span>
+<span class="nc" id="L351">			throw e;</span>
 		}
-<span class="fc" id="L349">	}</span>
+<span class="fc" id="L353">	}</span>
 	
 	/** Inserts a transfer record with a debit or credit transaction reference. */
 	private void insertTransaction(long accountNum, String type, BigDecimal amount, String transactionReference) throws SQLException {
-<span class="fc" id="L353">		String sql = &quot;INSERT INTO transactions (transaction_id, account_number, transaction_type, amount, transaction_reference) VALUES (?, ?, ?, ?, ?);&quot;;</span>
+<span class="fc" id="L357">		String sql = &quot;INSERT INTO transactions (transaction_id, account_number, transaction_type, amount, transaction_reference) VALUES (?, ?, ?, ?, ?);&quot;;</span>
 		
-<span class="fc" id="L355">		try (Connection conn = DBConnection.getConnection();</span>
-<span class="fc" id="L356">				PreparedStatement statement = conn.prepareStatement(sql);) {</span>
-<span class="fc" id="L357">			statement.setInt(1, AccountNumberGenerator.generateTransactionId());</span>
-<span class="fc" id="L358">			statement.setLong(2, accountNum);</span>
-<span class="fc" id="L359">			statement.setString(3, type);</span>
-<span class="fc" id="L360">			statement.setBigDecimal(4, amount);</span>
-<span class="fc" id="L361">			statement.setString(5, transactionReference);</span>
-<span class="fc" id="L362">			int result = statement.executeUpdate();</span>
-<span class="fc" id="L363">			conn.commit();</span>
-<span class="nc" id="L364">		} catch (SQLException e) {</span>
-<span class="nc" id="L365">			throw e;</span>
+<span class="fc" id="L359">		try (Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L360">				PreparedStatement statement = conn.prepareStatement(sql);) {</span>
+<span class="fc" id="L361">			statement.setInt(1, AccountNumberGenerator.generateTransactionId());</span>
+<span class="fc" id="L362">			statement.setLong(2, accountNum);</span>
+<span class="fc" id="L363">			statement.setString(3, type);</span>
+<span class="fc" id="L364">			statement.setBigDecimal(4, amount);</span>
+<span class="fc" id="L365">			statement.setString(5, transactionReference);</span>
+<span class="fc" id="L366">			int result = statement.executeUpdate();</span>
+<span class="fc" id="L367">			conn.commit();</span>
+<span class="nc" id="L368">		} catch (SQLException e) {</span>
+<span class="nc" id="L369">			throw e;</span>
 		}
-<span class="fc" id="L367">	}</span>
+<span class="fc" id="L371">	}</span>
+	
+	/**
+	 * Accepts only finite, non-negative values that resolve to at most two
+	 * decimal places, as required for monetary input.
+	 *
+	 * @param amount the proposed monetary amount
+	 * @return {@code true} when the amount is suitable for the application
+	 */
+	public boolean isValidMoney(BigDecimal amount) {
+<span class="pc bpc" id="L381" title="1 of 2 branches missed.">		if (amount.signum() &lt; 0) {</span>
+<span class="nc" id="L382">	            return false;</span>
+	        }
+<span class="fc" id="L384">		BigDecimal bd = amount.stripTrailingZeros();</span>
+<span class="pc bpc" id="L385" title="1 of 2 branches missed.">		return bd.scale() &lt;= 2;</span>
+	}
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

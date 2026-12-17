@@ -35,7 +35,7 @@ public class SavingsAccount extends Account {
 	/** Formats savings account details, including the minimum balance. */
 	@Override
 	public String toString() {
-<span class="nc" id="L38">		return &quot;Account Number: &quot; + number + &quot; | Customer ID: &quot; + customerId + &quot; | Type: Savings | Balance: $&quot; + String.format(&quot;%.2f&quot;, balance) + &quot; | Minimum Balance: &quot; + String.format(&quot;%.2f&quot;, minimumBalance); </span>
+<span class="nc" id="L38">		return &quot;Account Number: &quot; + number + &quot; | Customer ID: &quot; + customerId + &quot; | Type: Savings | Balance: $&quot; + String.format(&quot;%.2f&quot;, balance) + &quot; | Minimum Balance: $&quot; + String.format(&quot;%.2f&quot;, minimumBalance); </span>
 	}
 
 }

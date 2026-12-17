@@ -4,15 +4,17 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 
 /** Represents a persisted deposit, withdrawal, or transfer transaction. */
 public class Transaction {
+	
 	private int id;
 	private long accountNumber;
 	private String type;
 	private BigDecimal amount;
 	private String ref;
-	private Date date;
+	private LocalDateTime date;
 	
 	/**
 	 * Converts the current database row into a {@link Transaction} object.
@@ -28,7 +30,7 @@ public class Transaction {
 		t.setType(result.getString("transaction_type"));
 		t.setAmount(result.getBigDecimal("amount"));
 		t.setRef(result.getString("transaction_reference"));
-		t.setDate(result.getDate("transaction_date"));
+		t.setDate(result.getTimestamp("transaction_date").toLocalDateTime());
 		
 		return t;
 		
@@ -38,7 +40,7 @@ public class Transaction {
 	private Transaction(){}
 	
 	/** Creates a fully populated transaction; retained for model construction. */
-	private Transaction(int id, int accountNumber,  String type, BigDecimal amount, String ref, Date date) {
+	private Transaction(int id, int accountNumber,  String type, BigDecimal amount, String ref, LocalDateTime date) {
 		this.id = id;
 		this.accountNumber = accountNumber;
 		this.type = type;
@@ -89,12 +91,12 @@ public class Transaction {
 	}
 
 	/** @return the transaction date */
-	public Date getDate() {
+	public LocalDateTime getDate() {
 		return date;
 	}
 
 	/** Sets the transaction date. */
-	public void setDate(Date date) {
+	public void setDate(LocalDateTime date) {
 		this.date = date;
 	}
 
