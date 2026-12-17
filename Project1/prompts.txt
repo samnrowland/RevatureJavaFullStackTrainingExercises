@@ -1,0 +1,10 @@
+Act as a Java developer. Refactor the code found in the "src/main/java.com.banking" package within the BankingManagement project by replacing all instances of a double representing a monetary value to a BigDecimal. Do not modify the functionality of the code besides that.
+
+Act as a Java software tester. Create a test file in the "src/test/java.com.banking" package within the BankingManagement project that contains tests for creating a Customer, Account, and Transaction using their respective "resultTo" methods. Use Mockito to simulate ResultSets. Do not query the database. Check that the resulting objects contain the correct data for in their members for the tests to pass.
+
+Act as a Java software tester. Write a test file in "src/test/java.com.test" that tests the methods in BankingOperations. Whenever the method would query the database, use Mockito to simulate the results instead. Consider edge cases and test for cases that throw each of the exception type found in "src/main/java.com.exception." Check that the program prints correctly using System.setOut and ByteArrayOutputStream. Reset output to System.out after the tests have been completed.
+
+Act as a Java developer. Analyze the classes and methods in the "src/main/java.com.banking" package within the BankingManagement project and write documentation and comments explaining the functionality of each class and method. Do not modify the code in any way outside of writing comments.
+
+
+

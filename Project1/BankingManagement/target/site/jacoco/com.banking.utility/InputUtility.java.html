@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InputUtility.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BankingManagement</a> &gt; <a href="index.source.html" class="el_package">com.banking.utility</a> &gt; <span class="el_source">InputUtility.java</span></div><h1>InputUtility.java</h1><pre class="source lang-java linenums">package com.banking.utility;
+
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.InputMismatchException;
+import java.util.Scanner;
+
+import com.banking.exception.InsufficientBalanceException;
+import com.banking.exception.InvalidAccountException;
+import com.banking.exception.InvalidCustomerException;
+import com.banking.operations.BankingOperations;
+
+/**
+ * Provides the interactive console menu and translates user input into calls
+ * to {@link BankingOperations}. It also presents validation and database errors.
+ */
+public class InputUtility {
+	private static final String EMAIL_REGEX = &quot;^[a-zA-Z0-9_+&amp;*-]+(?:\\.[a-zA-Z0-9_+&amp;*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}$&quot;;
+	private static final String PHONE_REGEX = &quot;^(\\+\\d{1,2}\\s?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}$&quot;;
+	
+	/** Shared console input source. */
+	private Scanner sc;
+	/** Banking service implementation used for requested operations. */
+	private BankingOperations bo;
+	
+	/** Stores the scanner and banking service used by menu actions. */
+<span class="nc" id="L27">	public InputUtility(Scanner sc, BankingOperations bo) {</span>
+<span class="nc" id="L28">		this.sc = sc;</span>
+<span class="nc" id="L29">		this.bo = bo;</span>
+<span class="nc" id="L30">	}</span>
+	
+	/**
+	 * Runs the main banking menu until the user chooses exit. Each operation
+	 * reads and validates input, delegates to the banking service, and reports
+	 * success or failure to the console.
+	 */
+	public void menu() {
+<span class="nc" id="L38">		int input = 0;</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">		while (input != 9) {</span>
+<span class="nc" id="L40">			System.out.println(&quot;====================================&quot;);</span>
+<span class="nc" id="L41">			System.out.println(&quot;BANKING MANAGEMENT SYSTEM&quot;);</span>
+<span class="nc" id="L42">			System.out.println(&quot;====================================&quot;);</span>
+<span class="nc" id="L43">			System.out.println(&quot;1. Create Customer&quot;);</span>
+<span class="nc" id="L44">			System.out.println(&quot;2. Create Bank Account&quot;);</span>
+<span class="nc" id="L45">			System.out.println(&quot;3. View Customer Details&quot;);</span>
+<span class="nc" id="L46">			System.out.println(&quot;4. Deposit Money&quot;);</span>
+<span class="nc" id="L47">			System.out.println(&quot;5. Withdraw Money&quot;);</span>
+<span class="nc" id="L48">			System.out.println(&quot;6. Check Account Balance&quot;);</span>
+<span class="nc" id="L49">			System.out.println(&quot;7. Transfer Money&quot;);</span>
+<span class="nc" id="L50">			System.out.println(&quot;8. View Transaction History&quot;);</span>
+<span class="nc" id="L51">			System.out.println(&quot;9. Exit&quot;);</span>
+<span class="nc" id="L52">			System.out.println();</span>
+<span class="nc" id="L53">			System.out.print(&quot;Enter your choice: &quot;);</span>
+			try {
+<span class="nc" id="L55">				input = sc.nextInt();</span>
+<span class="nc" id="L56">			} catch (InputMismatchException e) {</span>
+<span class="nc" id="L57">				System.out.println(&quot;Invalid input&quot;);</span>
+<span class="nc" id="L58">				sc.nextLine();</span>
+<span class="nc" id="L59">				continue;</span>
+			}
+			
+			try {
+<span class="nc bnc" id="L63" title="All 9 branches missed.">				switch (input) {</span>
+					case 1: {
+<span class="nc" id="L65">						createCustomer();</span>
+<span class="nc" id="L66">						break;</span>
+					}
+					case 2: {
+<span class="nc" id="L69">						createAccount();</span>
+<span class="nc" id="L70">						break;</span>
+					}
+					case 3: {
+<span class="nc" id="L73">						viewCustomerDetails();</span>
+<span class="nc" id="L74">						break;</span>
+					}
+					case 4: {
+<span class="nc" id="L77">						deposit();</span>
+<span class="nc" id="L78">						break;</span>
+					}
+					case 5: {
+<span class="nc" id="L81">						withdraw();</span>
+<span class="nc" id="L82">						break;</span>
+					}
+					case 6: {
+<span class="nc" id="L85">						checkAccountBalance();</span>
+<span class="nc" id="L86">						break;</span>
+					}
+					case 7: {
+<span class="nc" id="L89">						transfer();</span>
+<span class="nc" id="L90">						break;</span>
+					}
+					case 8: {
+<span class="nc" id="L93">						viewTrasactionHistory();</span>
+<span class="nc" id="L94">						break;</span>
+					}
+					default:
+						break;
+				}
+<span class="nc" id="L99">			} catch (InputMismatchException e) {</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">				if (e.getMessage() != null) {</span>
+<span class="nc" id="L101">					System.out.println(&quot;Invalid input: &quot; + e.getMessage());</span>
+<span class="nc" id="L102">				} else {</span>
+<span class="nc" id="L103">					System.out.println(&quot;Invalid input&quot;);</span>
+				}
+			}
+<span class="nc" id="L106">			System.out.println(&quot;\nPress enter to continue...&quot;);</span>
+<span class="nc" id="L107">			sc.nextLine();</span>
+<span class="nc" id="L108">			sc.nextLine();</span>
+		}
+<span class="nc" id="L110">	}</span>
+	
+	/** Reads customer details and delegates customer creation to the service. */
+	public void createCustomer() {
+<span class="nc" id="L114">		sc.nextLine();</span>
+<span class="nc" id="L115">		System.out.print(&quot;Enter customer name: &quot;);</span>
+<span class="nc" id="L116">		String name = sc.nextLine();</span>
+<span class="nc" id="L117">		System.out.print(&quot;Enter customer email: &quot;);</span>
+<span class="nc" id="L118">		String email = sc.nextLine();</span>
+<span class="nc bnc" id="L119" title="All 2 branches missed.">		if (!(email.matches(EMAIL_REGEX))) {</span>
+<span class="nc" id="L120">			System.out.println(&quot;Invalid email: &quot; + email);</span>
+<span class="nc" id="L121">			return;</span>
+		}
+<span class="nc" id="L123">		System.out.print(&quot;Enter customer phone number: &quot;);</span>
+<span class="nc" id="L124">		String phoneNumber = sc.nextLine();</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">		if (!(phoneNumber.matches(PHONE_REGEX))) {</span>
+<span class="nc" id="L126">			System.out.println(&quot;\nInvalid phone number: &quot; + phoneNumber);</span>
+<span class="nc" id="L127">			return;</span>
+		}
+		try {
+<span class="nc" id="L130">			int result = bo.createCustomer(name, email, phoneNumber);</span>
+<span class="nc bnc" id="L131" title="All 2 branches missed.">			if (result &gt; 0) {</span>
+<span class="nc" id="L132">				System.out.println(&quot;\nCustomer successfully created with ID &quot; + result);</span>
+<span class="nc" id="L133">			} else {</span>
+<span class="nc" id="L134">				System.out.println(&quot;\nIssue with creating customer&quot;);</span>
+			}
+<span class="nc" id="L136">		} catch (SQLException e) {</span>
+<span class="nc" id="L137">			System.out.println(&quot;\nSQL Exception | Error Code: &quot; + e.getErrorCode() + &quot; | Message: &quot; + e.getMessage());</span>
+		}
+<span class="nc" id="L139">	}</span>
+	
+	/** Reads account type and customer ID, then creates the selected account type. */
+	public void createAccount() throws InputMismatchException {
+<span class="nc" id="L143">		System.out.print(&quot;Enter account type (1 - Savings, 2 - Current ): &quot;);</span>
+<span class="nc" id="L144">		int type = sc.nextInt();</span>
+<span class="nc bnc" id="L145" title="All 4 branches missed.">		if (type &lt; 1 || type &gt; 2) { System.out.println(&quot;\nInvalid account type: &quot; + type); }</span>
+<span class="nc" id="L146">		System.out.print(&quot;Enter customer ID: &quot;);</span>
+<span class="nc" id="L147">		int cid = sc.nextInt();</span>
+		try {
+<span class="nc" id="L149">			long result = 0;</span>
+<span class="nc bnc" id="L150" title="All 2 branches missed.">			if (type == 1) { result = bo.createSavingsAccount(cid); } </span>
+<span class="nc bnc" id="L151" title="All 2 branches missed.">			else if (type == 2){ result = bo.createCurrentAccount(cid); }</span>
+			
+<span class="nc bnc" id="L153" title="All 2 branches missed.">			if (result &gt; 0) {</span>
+<span class="nc" id="L154">				System.out.println(&quot;\nAccount successfully created with Account Number &quot; + result);</span>
+<span class="nc" id="L155">			} else {</span>
+<span class="nc" id="L156">				System.out.println(&quot;\nIssue with creating account&quot;);</span>
+			}
+<span class="nc" id="L158">		} catch (SQLException e) {</span>
+<span class="nc" id="L159">			System.out.println(&quot;\nSQL Exception | Error Code: &quot; + e.getErrorCode() + &quot; | Message: &quot; + e.getMessage());</span>
+		}	
+<span class="nc" id="L161">	}</span>
+	
+	/** Reads a customer ID and requests that customer's saved details. */
+	public void viewCustomerDetails() throws InputMismatchException {
+<span class="nc" id="L165">		System.out.print(&quot;Enter customer ID: &quot;);</span>
+<span class="nc" id="L166">		int cid = sc.nextInt();</span>
+		try {
+<span class="nc" id="L168">			boolean result = bo.viewCustomerDetails(cid);</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">			if (!result) {</span>
+<span class="nc" id="L170">				System.out.println(&quot;\nIssue with retrieving customer details&quot;);</span>
+			}
+<span class="nc" id="L172">		} catch (InvalidCustomerException e) {</span>
+<span class="nc" id="L173">			System.out.println(&quot;\n&quot; + e.getMessage());</span>
+<span class="nc" id="L174">		} catch (SQLException e) {</span>
+<span class="nc" id="L175">			System.out.println(&quot;\nSQL Exception | Error Code: &quot; + e.getErrorCode() + &quot; | Message: &quot; + e.getMessage());</span>
+		}
+<span class="nc" id="L177">	}</span>
+	
+	/** Validates an account number and positive monetary amount, then deposits funds. */
+	public void deposit() throws InputMismatchException {
+<span class="nc" id="L181">		System.out.print(&quot;Enter account number: &quot;);</span>
+<span class="nc" id="L182">		long aNum = sc.nextLong();</span>
+<span class="nc" id="L183">		System.out.print(&quot;Enter amount to deposit: &quot;);</span>
+<span class="nc" id="L184">		BigDecimal amount = readMoneyAmount();</span>
+<span class="nc bnc" id="L185" title="All 2 branches missed.">		if (amount == null) { return; }</span>
+<span class="nc bnc" id="L186" title="All 4 branches missed.">		if (amount.signum() &lt;= 0 || !isValidMoney(amount)) {</span>
+<span class="nc" id="L187">			System.out.println(&quot;\nInvalid input for amount: &quot; + amount);</span>
+<span class="nc" id="L188">			return;</span>
+		}
+		try {
+<span class="nc" id="L191">			boolean result = bo.deposit(aNum, amount);</span>
+<span class="nc bnc" id="L192" title="All 2 branches missed.">			if (result) {</span>
+<span class="nc" id="L193">				System.out.println(&quot;\nSuccessfully deposited $&quot; + String.format(&quot;%.2f&quot;, amount) + &quot; into Account &quot; + aNum);</span>
+<span class="nc" id="L194">			} else {</span>
+<span class="nc" id="L195">				System.out.println(&quot;\nIssue with depositing into Account &quot; + aNum);</span>
+			}
+<span class="nc" id="L197">		} catch (InvalidAccountException e) {</span>
+<span class="nc" id="L198">			System.out.println(&quot;\n&quot; + e.getMessage());</span>
+<span class="nc" id="L199">		} catch (SQLException e) {</span>
+<span class="nc" id="L200">			System.out.println(&quot;\nSQL Exception | Error Code: &quot; + e.getErrorCode() + &quot; | Message: &quot; + e.getMessage());</span>
+		}
+<span class="nc" id="L202">	}</span>
+	
+	/** Validates withdrawal input and reports insufficient-funds or account errors. */
+	public void withdraw() throws InputMismatchException {
+<span class="nc" id="L206">		System.out.print(&quot;Enter account number: &quot;);</span>
+<span class="nc" id="L207">		long aNum = sc.nextLong();</span>
+<span class="nc" id="L208">		System.out.print(&quot;Enter amount to withdraw: &quot;);</span>
+<span class="nc" id="L209">		BigDecimal amount = readMoneyAmount();</span>
+<span class="nc bnc" id="L210" title="All 2 branches missed.">		if (amount == null) { return; }</span>
+<span class="nc bnc" id="L211" title="All 4 branches missed.">		if (amount.signum() &lt;= 0 || !isValidMoney(amount)) {</span>
+<span class="nc" id="L212">			System.out.println(&quot;\nInvalid input for amount: &quot; + amount);</span>
+<span class="nc" id="L213">			return;</span>
+		}
+		
+		try {
+			boolean result;
+<span class="nc" id="L218">			result = bo.withdraw(aNum, amount);</span>
+<span class="nc bnc" id="L219" title="All 2 branches missed.">			if (result) {</span>
+<span class="nc" id="L220">				System.out.println(&quot;\nSuccessfully withdrawed $&quot; + String.format(&quot;%.2f&quot;, amount) + &quot; from Account &quot; + aNum);</span>
+<span class="nc" id="L221">			} else {</span>
+<span class="nc" id="L222">				System.out.println(&quot;\nIssue with withdrawing from Account &quot; + aNum);</span>
+			}
+<span class="nc" id="L224">		} catch (InsufficientBalanceException e) {</span>
+<span class="nc" id="L225">			System.out.println(&quot;\n&quot; + e.getMessage());</span>
+<span class="nc" id="L226">		} catch (InvalidAccountException e) {</span>
+<span class="nc" id="L227">			System.out.println(&quot;\n&quot; + e.getMessage());</span>
+<span class="nc" id="L228">		} catch (SQLException e) {</span>
+<span class="nc" id="L229">			System.out.println(&quot;\nSQL Exception | Error Code: &quot; + e.getErrorCode() + &quot; | Message: &quot; + e.getMessage());</span>
+		}
+		
+<span class="nc" id="L232">	}</span>
+	
+	/** Reads an account number and asks the service to display its balance. */
+	public void checkAccountBalance() throws InputMismatchException {
+<span class="nc" id="L236">		System.out.print(&quot;Enter account number: &quot;);</span>
+<span class="nc" id="L237">		long aNum = sc.nextLong();</span>
+		try {
+<span class="nc" id="L239">			boolean result = bo.checkAccountBalance(aNum);</span>
+<span class="nc" id="L240">		} catch (InvalidAccountException e) {</span>
+<span class="nc" id="L241">			System.out.println(&quot;\n&quot; + e.getMessage());</span>
+<span class="nc" id="L242">		} catch (SQLException e) {</span>
+<span class="nc" id="L243">			System.out.println(&quot;\nSQL Exception | Error Code: &quot; + e.getErrorCode() + &quot; | Message: &quot; + e.getMessage());</span>
+		}
+<span class="nc" id="L245">	}</span>
+	
+	/** Reads source/destination accounts and amount, then performs a transfer. */
+	public void transfer() throws InputMismatchException {
+<span class="nc" id="L249">		System.out.print(&quot;Enter number of the account to transfer from: &quot;);</span>
+<span class="nc" id="L250">		long fromNum = sc.nextLong();</span>
+<span class="nc" id="L251">		System.out.print(&quot;Enter number of the account to transfer to: &quot;);</span>
+<span class="nc" id="L252">		long toNum = sc.nextLong();</span>
+<span class="nc bnc" id="L253" title="All 2 branches missed.">		if (Long.compare(fromNum, toNum) == 0) {</span>
+<span class="nc" id="L254">			System.out.println(&quot;\nAccounts can't be the same&quot;);</span>
+<span class="nc" id="L255">			return;</span>
+		};
+<span class="nc" id="L257">		System.out.print(&quot;Enter amount to transfer: &quot;);</span>
+<span class="nc" id="L258">		BigDecimal amount = readMoneyAmount();</span>
+<span class="nc bnc" id="L259" title="All 2 branches missed.">		if (amount == null) { return; }</span>
+<span class="nc bnc" id="L260" title="All 4 branches missed.">		if (amount.signum() &lt;= 0 || !isValidMoney(amount)) {</span>
+<span class="nc" id="L261">			System.out.println(&quot;\nInvalid input for amount: &quot; + amount);</span>
+<span class="nc" id="L262">			return;</span>
+		}
+		try {
+<span class="nc" id="L265">			boolean result = bo.transfer(fromNum, toNum, amount);</span>
+<span class="nc bnc" id="L266" title="All 2 branches missed.">			if (result) {</span>
+<span class="nc" id="L267">				System.out.println(&quot;Successfully transfered $&quot; + String.format(&quot;%.2f&quot;, amount) + &quot; from Account &quot; + fromNum + &quot; to Account &quot; + toNum);</span>
+			}
+<span class="nc" id="L269">		} catch (InsufficientBalanceException e) {</span>
+<span class="nc" id="L270">			System.out.println(&quot;\n&quot; + e.getMessage());</span>
+<span class="nc" id="L271">		} catch (InvalidAccountException e) {</span>
+<span class="nc" id="L272">			System.out.println(&quot;\n&quot; + e.getMessage());</span>
+<span class="nc" id="L273">		} catch (SQLException e) {</span>
+<span class="nc" id="L274">			System.out.println(&quot;\nSQL Exception | Error Code: &quot; + e.getErrorCode() + &quot; | Message: &quot; + e.getMessage());</span>
+		}
+<span class="nc" id="L276">	}</span>
+	
+	/** Reads an account number and filter, then requests its transaction history. */
+	public void viewTrasactionHistory() throws InputMismatchException {
+<span class="nc" id="L280">		System.out.print(&quot;Enter account number: &quot;);</span>
+<span class="nc" id="L281">		long aNum = sc.nextLong();</span>
+<span class="nc" id="L282">		System.out.println(&quot;Enter filter (1 - All, 2 - Deposits, 3 - Withdrawls, 4 - Transfers&quot;);</span>
+<span class="nc" id="L283">		int filter = sc.nextInt();</span>
+<span class="nc bnc" id="L284" title="All 4 branches missed.">		if (filter &lt; 1 || filter &gt; 4) { throw new InputMismatchException(&quot;Invalid filter: &quot; + filter); }</span>
+		try {
+<span class="nc" id="L286">			bo.viewTransactionHistory(aNum, filter);</span>
+<span class="nc" id="L287">		} catch (InvalidAccountException e) {</span>
+<span class="nc" id="L288">			System.out.println(&quot;\n&quot; + e.getMessage());</span>
+<span class="nc" id="L289">		} catch (SQLException e) {</span>
+<span class="nc" id="L290">			System.out.println(&quot;\nSQL Exception | Error Code: &quot; + e.getErrorCode() + &quot; | Message: &quot; + e.getMessage());</span>
+		}
+<span class="nc" id="L292">	}</span>
+	
+	/**
+	 * Accepts only finite, non-negative values that resolve to at most two
+	 * decimal places, as required for monetary input.
+	 *
+	 * @param amount the proposed monetary amount
+	 * @return {@code true} when the amount is suitable for the application
+	 */
+	private boolean isValidMoney(BigDecimal amount) {
+<span class="nc bnc" id="L302" title="All 2 branches missed.">		if (amount.signum() &lt; 0) {</span>
+<span class="nc" id="L303">	            return false;</span>
+	        }
+<span class="nc" id="L305">		BigDecimal bd = amount.stripTrailingZeros();</span>
+<span class="nc bnc" id="L306" title="All 2 branches missed.">		return bd.scale() &lt;= 2;</span>
+	}
+
+	/** Reads a finite decimal, retaining the old validation response for non-finite tokens. */
+	private BigDecimal readMoneyAmount() {
+<span class="nc bnc" id="L311" title="All 2 branches missed.">		if (sc.hasNext(&quot;(?i)[+-]?(?:NaN|Infinity|∞)&quot;)) {</span>
+<span class="nc" id="L312">			System.out.println(&quot;\nInvalid input for amount: &quot; + sc.next());</span>
+<span class="nc" id="L313">			return null;</span>
+		}
+<span class="nc" id="L315">		return sc.nextBigDecimal();</span>
+	}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
