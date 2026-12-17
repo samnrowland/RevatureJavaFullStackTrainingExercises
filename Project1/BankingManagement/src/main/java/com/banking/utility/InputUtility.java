@@ -118,6 +118,11 @@ public class InputUtility {
 		sc.nextLine();
 		System.out.print("Enter customer name: ");
 		String name = sc.nextLine();
+		name = name.strip();
+		if (name.length() == 0) {
+			System.out.println("Invalid name: Name can't be empty");
+			return;
+		}
 		System.out.print("Enter customer email: ");
 		String email = sc.nextLine();
 		if (!(email.matches(EMAIL_REGEX))) {
