@@ -4,12 +4,15 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
+import io.github.cdimascio.dotenv.Dotenv;
+
 /**
  * Centralizes creation of MySQL JDBC connections for the banking application.
  * Connections are opened with auto-commit disabled so callers can explicitly
  * commit or roll back grouped database changes.
  */
-<span class="nc" id="L12">public class DBConnection {</span>
+<span class="nc" id="L14">public class DBConnection {</span>
+<span class="fc" id="L15">	static Dotenv dotenv = Dotenv.load();</span>
 	
 	/**
 	 * Opens a connection to the local {@code banking_db} database.
@@ -17,28 +20,31 @@ import java.sql.SQLException;
 	 *
 	 * @return an open JDBC connection with auto-commit disabled, or {@code null}
 	 *         if connection creation fails
+	 * @throws SQLException 
 	 */
-	public static Connection getConnection() {
-<span class="nc" id="L22">		String dbURL = &quot;jdbc:mysql://localhost:3306/banking_db?useSSL=false&quot;;</span>
-<span class="nc" id="L23">		String dbUsername = &quot;root&quot;;</span>
-<span class="nc" id="L24">		String dbPassword = &quot;rootpassword&quot;;</span>
-
-		try {
-<span class="nc" id="L27">			Connection conn = DriverManager.getConnection(dbURL, dbUsername, dbPassword);</span>
-
-<span class="nc bnc" id="L29" title="All 2 branches missed.">			if (conn != null) {</span>
-<span class="nc" id="L30">				conn.setAutoCommit(false);</span>
-<span class="nc" id="L31">				return conn;</span>
-			} else {
-<span class="nc" id="L33">				System.out.println(&quot;Incorrect credentials&quot;);</span>
+	public static Connection getConnection() throws SQLException {
+<span class="nc" id="L26">		String dbURL = dotenv.get(&quot;DB_URL&quot;);</span>
+<span class="nc" id="L27">		String dbUsername = dotenv.get(&quot;DB_USERNAME&quot;);</span>
+<span class="nc" id="L28">		String dbPassword = dotenv.get(&quot;DB_PASSWORD&quot;);</span>
+		
+<span class="nc bnc" id="L30" title="All 6 branches missed.">		if (dbURL == null || dbUsername == null || dbPassword == null) {</span>
+<span class="nc" id="L31">			return null;</span>
+		} else {
+			try {
+<span class="nc" id="L34">				Connection conn = DriverManager.getConnection(dbURL, dbUsername, dbPassword);</span>
+	
+<span class="nc bnc" id="L36" title="All 2 branches missed.">				if (conn != null) {</span>
+<span class="nc" id="L37">					conn.setAutoCommit(false);</span>
+<span class="nc" id="L38">					return conn;</span>
+				} else {
+<span class="nc" id="L40">					System.out.println(&quot;Incorrect credentials&quot;);</span>
+				}
+	
+<span class="nc" id="L43">			} catch (SQLException e) {</span>
+<span class="nc" id="L44">				throw e;</span>
 			}
-
-<span class="nc" id="L36">		} catch (SQLException e) {</span>
-			// TODO Auto-generated catch block
-<span class="nc" id="L38">			e.printStackTrace();</span>
 		}
-
-<span class="nc" id="L41">		return null;</span>
+<span class="nc" id="L47">		return null;</span>
 	}
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,8 +1,8 @@
 GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
-BankingManagement,com.banking.utility,InputUtility,649,0,66,0,187,0,48,0,11,0
+BankingManagement,com.banking.utility,InputUtility,668,0,70,0,194,0,50,0,11,0
 BankingManagement,com.banking.utility,AccountNumberGenerator,114,0,12,0,31,0,10,0,4,0
 BankingManagement,com.banking,Main,21,0,0,0,6,0,2,0,2,0
-BankingManagement,com.banking.database,DBConnection,30,0,2,0,12,0,3,0,2,0
+BankingManagement,com.banking.database,DBConnection,44,3,8,0,14,1,6,1,2,1
 BankingManagement,com.banking.exception,InvalidAccountException,11,7,0,0,4,3,2,1,2,1
 BankingManagement,com.banking.exception,InvalidCustomerException,11,7,0,0,4,3,2,1,2,1
 BankingManagement,com.banking.exception,InsufficientBalanceException,8,10,0,0,3,4,1,2,1,2

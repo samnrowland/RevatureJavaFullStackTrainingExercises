@@ -15,6 +15,7 @@ import com.banking.operations.BankingOperations;
  * to {@link BankingOperations}. It also presents validation and database errors.
  */
 public class InputUtility {
+	private static final String NAME_REGEX = "^[A-Za-z][A-Za-z\\'\\-]+([\\ A-Za-z][A-Za-z\\'\\-]+)*";
 	private static final String EMAIL_REGEX = "^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}$";
 	private static final String PHONE_REGEX = "^(\\+\\d{1,2}\\s?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}$";
 	
@@ -121,6 +122,9 @@ public class InputUtility {
 		name = name.strip();
 		if (name.length() == 0) {
 			System.out.println("Invalid name: Name can't be empty");
+			return;
+		} else if (!(name.matches(NAME_REGEX))) {
+			System.out.println("Invalid name: " + name);
 			return;
 		}
 		System.out.print("Enter customer email: ");
